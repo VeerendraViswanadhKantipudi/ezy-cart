@@ -518,4 +518,4 @@ function Navbar({ cartCount }) {
 }
 
 
-export default Navbar
+export default Navbar   
