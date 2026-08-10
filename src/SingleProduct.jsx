@@ -12,7 +12,7 @@ import {
 import axios from 'axios'
 
 
-function SingleProduct() {
+function SingleProduct({ addToCart }) {
 
   const { id } = useParams()
 
@@ -22,14 +22,16 @@ function SingleProduct() {
   const [product, setProduct] =
     useState(null)
 
-
   const [loading, setLoading] =
     useState(true)
-
 
   const [error, setError] =
     useState('')
 
+
+  /*
+    Fetch single product
+  */
 
   async function fetchProduct() {
 
@@ -55,7 +57,7 @@ function SingleProduct() {
       )
 
       setError(
-        'Product could not be loaded.'
+        'Unable to load this product.'
       )
 
     } finally {
@@ -75,18 +77,18 @@ function SingleProduct() {
 
 
   /*
-    Add to Cart
+    Add product to cart
   */
 
   function handleAddToCart() {
 
+    /*
+      Check whether user is logged in
+    */
+
     const userinfo =
       localStorage.getItem('userinfo')
 
-
-    /*
-      User is NOT logged in
-    */
 
     if (!userinfo) {
 
@@ -94,9 +96,7 @@ function SingleProduct() {
         'Please login to add products to your cart.'
       )
 
-
       navigate('/login')
-
 
       return
 
@@ -104,18 +104,32 @@ function SingleProduct() {
 
 
     /*
-      User is logged in
+      Send product to parent App.jsx
 
-      Actual cart functionality
-      will be added next.
+      This is the props flow:
+
+      SingleProduct
+          ↓
+      addToCart(product)
+          ↓
+      App.jsx
+          ↓
+      cartItems
     */
 
+    addToCart(product)
+
+
     alert(
-      'Product can now be added to cart.'
+      `${product.title} added to cart`
     )
 
   }
 
+
+  /*
+    Loading
+  */
 
   if (loading) {
 
@@ -131,6 +145,10 @@ function SingleProduct() {
 
   }
 
+
+  /*
+    Error
+  */
 
   if (error || !product) {
 
@@ -166,11 +184,12 @@ function SingleProduct() {
 
     <main className="single-product-page">
 
-
       <div className="single-product-container">
 
 
-        {/* BACK */}
+        {/* =========================
+            BACK TO PRODUCTS
+        ========================== */}
 
         <Link
           to="/products"
@@ -183,7 +202,9 @@ function SingleProduct() {
         <div className="single-product">
 
 
-          {/* PRODUCT IMAGE */}
+          {/* =========================
+              PRODUCT IMAGE
+          ========================== */}
 
           <div className="single-product-image">
 
@@ -198,7 +219,9 @@ function SingleProduct() {
           </div>
 
 
-          {/* PRODUCT INFORMATION */}
+          {/* =========================
+              PRODUCT INFORMATION
+          ========================== */}
 
           <div className="single-product-info">
 
@@ -247,6 +270,10 @@ function SingleProduct() {
             </p>
 
 
+            {/* =========================
+                ADD TO CART
+            ========================== */}
+
             <button
               className="add-cart-button"
               disabled={product.stock <= 0}
@@ -267,7 +294,8 @@ function SingleProduct() {
     </main>
 
   )
+
 }
 
 
-export default SingleProduct
+export default SingleProduct  

@@ -8,7 +8,7 @@ import axios from 'axios'
 import ProductCard from './Components/ProductCard'
 
 
-function Products() {
+function Products({ addToCart }) {
 
   const [products, setProducts] = useState([])
 
@@ -18,6 +18,10 @@ function Products() {
 
   const [error, setError] = useState('')
 
+
+  /*
+    Fetch products from DummyJSON
+  */
 
   async function fetchProducts() {
 
@@ -53,6 +57,7 @@ function Products() {
       setLoading(false)
 
     }
+
   }
 
 
@@ -62,6 +67,10 @@ function Products() {
 
   }, [])
 
+
+  /*
+    Search products
+  */
 
   const filteredProducts =
     products.filter((product) => {
@@ -81,6 +90,10 @@ function Products() {
 
       <div className="products-container">
 
+
+        {/* =========================
+            HEADER
+        ========================== */}
 
         <div className="products-header">
 
@@ -102,6 +115,8 @@ function Products() {
           </div>
 
 
+          {/* SEARCH */}
+
           <input
             type="text"
             placeholder="Search products..."
@@ -115,14 +130,24 @@ function Products() {
         </div>
 
 
+        {/* =========================
+            LOADING
+        ========================== */}
+
         {loading && (
 
           <div className="loading">
+
             Loading products...
+
           </div>
 
         )}
 
+
+        {/* =========================
+            ERROR
+        ========================== */}
 
         {!loading && error && (
 
@@ -136,6 +161,7 @@ function Products() {
               {error}
             </p>
 
+
             <button
               onClick={fetchProducts}
               className="retry-button"
@@ -147,6 +173,10 @@ function Products() {
 
         )}
 
+
+        {/* =========================
+            PRODUCTS
+        ========================== */}
 
         {!loading && !error && (
 
@@ -183,6 +213,7 @@ function Products() {
                     <ProductCard
                       key={product.id}
                       product={product}
+                      addToCart={addToCart}
                     />
 
                   )
@@ -199,7 +230,10 @@ function Products() {
       </div>
 
     </main>
+
   )
+
 }
+
 
 export default Products

@@ -1,4 +1,5 @@
 import React, {
+  useEffect,
   useState
 } from 'react'
 
@@ -8,13 +9,10 @@ import {
 } from 'react-router-dom'
 
 
-function Navbar() {
+function Navbar({ cartCount }) {
 
   const [isOpen, setIsOpen] =
     useState(false)
-
-
-  const navigate = useNavigate()
 
 
   const [isLoggedIn, setIsLoggedIn] =
@@ -22,6 +20,46 @@ function Navbar() {
       !!localStorage.getItem('userinfo')
     )
 
+
+  const navigate = useNavigate()
+
+
+  /*
+    Listen for login/logout changes.
+  */
+
+  useEffect(() => {
+
+    const checkLoginStatus = () => {
+
+      setIsLoggedIn(
+        !!localStorage.getItem('userinfo')
+      )
+
+    }
+
+
+    window.addEventListener(
+      'authChanged',
+      checkLoginStatus
+    )
+
+
+    return () => {
+
+      window.removeEventListener(
+        'authChanged',
+        checkLoginStatus
+      )
+
+    }
+
+  }, [])
+
+
+  /*
+    Mobile menu
+  */
 
   const toggleMenu = () => {
 
@@ -37,26 +75,27 @@ function Navbar() {
   }
 
 
-  const handleLogout = () => {
+  /*
+    Logout
+  */
 
-    // Remove login information
+  const handleLogout = () => {
 
     localStorage.removeItem(
       'userinfo'
     )
 
 
-    // Update Navbar
-
     setIsLoggedIn(false)
 
 
-    // Close mobile menu
+    window.dispatchEvent(
+      new Event('authChanged')
+    )
+
 
     closeMenu()
 
-
-    // Go to Login
 
     navigate('/login')
 
@@ -77,13 +116,13 @@ function Navbar() {
 
 
           #navbar {
+
             background-color: #ffffff;
 
             display: flex;
 
-            flex-direction: row;
-
-            justify-content: space-between;
+            justify-content:
+              space-between;
 
             align-items: center;
 
@@ -97,12 +136,16 @@ function Navbar() {
 
             border-bottom:
               1px solid #e2e8f0;
+
           }
 
 
-          /* LOGO */
+          /* =========================
+             LOGO
+          ========================== */
 
           .nav-logo {
+
             display: flex;
 
             align-items: center;
@@ -114,30 +157,38 @@ function Navbar() {
             height: 55px;
 
             overflow: hidden;
+
           }
 
 
           .nav-logo img {
+
             width: 100%;
 
             height: 100%;
 
             object-fit: contain;
+
           }
 
 
-          /* NAVIGATION */
+          /* =========================
+             NAVIGATION
+          ========================== */
 
           .nav-links-container {
+
             display: flex;
 
             gap: 25px;
 
             align-items: center;
+
           }
 
 
           .connection {
+
             color: #334155;
 
             text-decoration: none;
@@ -148,17 +199,83 @@ function Navbar() {
 
             transition:
               color 0.2s ease;
+
           }
 
 
           .connection:hover {
+
             color: #2563eb;
+
           }
 
 
-          /* LOGOUT */
+          /* =========================
+             CART
+          ========================== */
+
+          .cart-link {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+            color: #334155;
+
+            text-decoration: none;
+
+            font-size: 1rem;
+
+            font-weight: 600;
+
+            transition:
+              color 0.2s ease;
+
+          }
+
+
+          .cart-link:hover {
+
+            color: #2563eb;
+
+          }
+
+
+          .cart-count {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            min-width: 21px;
+
+            height: 21px;
+
+            padding: 2px 6px;
+
+            background-color: #ff7800;
+
+            color: white;
+
+            border-radius: 50px;
+
+            font-size: 0.75rem;
+
+            font-weight: 700;
+
+          }
+
+
+          /* =========================
+             LOGOUT
+          ========================== */
 
           .logout-btn {
+
             color: #dc2626;
 
             background: transparent;
@@ -175,17 +292,23 @@ function Navbar() {
 
             transition:
               color 0.2s ease;
+
           }
 
 
           .logout-btn:hover {
+
             color: #991b1b;
+
           }
 
 
-          /* HAMBURGER */
+          /* =========================
+             HAMBURGER
+          ========================== */
 
           .hamburger {
+
             display: none;
 
             flex-direction: column;
@@ -204,10 +327,12 @@ function Navbar() {
             cursor: pointer;
 
             padding: 0;
+
           }
 
 
           .hamburger span {
+
             width: 100%;
 
             height: 3px;
@@ -215,15 +340,20 @@ function Navbar() {
             background-color: #0f172a;
 
             border-radius: 2px;
+
           }
 
 
-          /* MOBILE */
+          /* =========================
+             MOBILE
+          ========================== */
 
           @media (max-width: 768px) {
 
             .hamburger {
+
               display: flex;
+
             }
 
 
@@ -254,6 +384,7 @@ function Navbar() {
 
               border-top:
                 1px solid #e2e8f0;
+
             }
 
           }
@@ -265,7 +396,9 @@ function Navbar() {
       <nav id="navbar">
 
 
-        {/* LOGO */}
+        {/* =========================
+            LOGO
+        ========================== */}
 
         <Link
           to="/"
@@ -281,7 +414,9 @@ function Navbar() {
         </Link>
 
 
-        {/* HAMBURGER */}
+        {/* =========================
+            HAMBURGER
+        ========================== */}
 
         <button
           className="hamburger"
@@ -298,10 +433,14 @@ function Navbar() {
         </button>
 
 
-        {/* LINKS */}
+        {/* =========================
+            NAVIGATION LINKS
+        ========================== */}
 
         <div className="nav-links-container">
 
+
+          {/* HOME */}
 
           <Link
             to="/"
@@ -312,6 +451,8 @@ function Navbar() {
           </Link>
 
 
+          {/* PRODUCTS */}
+
           <Link
             to="/products"
             className="connection"
@@ -321,14 +462,28 @@ function Navbar() {
           </Link>
 
 
+          {/* CART */}
+
           <Link
             to="/cart"
-            className="connection"
+            className="cart-link"
             onClick={closeMenu}
           >
+
             Cart
+
+            {cartCount > 0 && (
+
+              <span className="cart-count">
+                {cartCount}
+              </span>
+
+            )}
+
           </Link>
 
+
+          {/* LOGIN / LOGOUT */}
 
           {!isLoggedIn ? (
 
@@ -359,6 +514,7 @@ function Navbar() {
     </>
 
   )
+
 }
 
 
